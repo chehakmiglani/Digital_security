@@ -1,0 +1,43 @@
+{
+  "id": "alert-002",
+  "timestamp": "2025-12-06T15:47:32Z",
+  "source": "guardduty",
+  "severity": "CRITICAL",
+  "finding_type": "EC2 Instance",
+  "title": "Cryptocurrency mining activity detected",
+  "description": "EC2 instance showing signs of cryptomining: high CPU, unusual network outbound traffic to known mining pools",
+  "resource": {
+    "type": "AwsEc2Instance",
+    "id": "i-0123456789abcdef0",
+    "arn": "arn:aws:ec2:us-east-1:123456789012:instance/i-0123456789abcdef0",
+    "tags": {
+      "Name": "web-server-prod-02",
+      "Environment": "production",
+      "Owner": "platform-team"
+    }
+  },
+  "actor": {
+    "ip": "ec2-instance-internal",
+    "user_agent": "custom-process"
+  },
+  "metrics": {
+    "cpu_utilization_percent": 95,
+    "network_outbound_mb_per_min": 500,
+    "established_connections_count": 847
+  },
+  "additional_context": {
+    "destination_ips": [
+      "216.101.19.20",
+      "185.162.143.95",
+      "173.249.18.0"
+    ],
+    "destination_ports": [
+      8333,
+      8332,
+      3333
+    ],
+    "mining_pool_reputation": "Known Monero mining pool",
+    "instance_last_update": "2025-11-15T10:00:00Z",
+    "last_patching": "45 days ago"
+  }
+}

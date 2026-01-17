@@ -1,0 +1,30 @@
+{
+  "id": "alert-001",
+  "timestamp": "2025-12-06T14:23:15Z",
+  "source": "guardduty",
+  "severity": "HIGH",
+  "finding_type": "UnauthorizedAPI",
+  "title": "Unauthorized API call detected",
+  "description": "Multiple failed API calls from unusual IP address with invalid credentials",
+  "resource": {
+    "type": "AwsIamUser",
+    "id": "alice",
+    "arn": "arn:aws:iam::123456789012:user/alice"
+  },
+  "actor": {
+    "ip": "10.1.1.5",
+    "user_agent": "aws-cli/1.18.0 Python/3.8.0",
+    "assumed_role": null
+  },
+  "api_calls": {
+    "api": "ListAccessKeys",
+    "count": 15,
+    "error_code": "UnauthorizedOperation"
+  },
+  "additional_context": {
+    "time_of_day": "02:15 UTC",
+    "day_of_week": "Saturday",
+    "user_location_history": "Typically 09:00-17:00 UTC, US-based",
+    "mfa_enabled": true
+  }
+}

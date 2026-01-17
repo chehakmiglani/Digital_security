@@ -1,0 +1,48 @@
+{
+  "id": "alert-003",
+  "timestamp": "2025-12-06T16:12:48Z",
+  "source": "guardduty",
+  "severity": "CRITICAL",
+  "finding_type": "S3 Exfiltration",
+  "title": "Unusual S3 data access and exfiltration detected",
+  "description": "Bulk GetObject API calls from anonymous principal, 5 GB data accessed in 10 minutes. S3 bucket has public read permissions.",
+  "resource": {
+    "type": "AwsS3Bucket",
+    "id": "sensitive-data-bucket",
+    "arn": "arn:aws:s3:::sensitive-data-bucket",
+    "region": "us-east-1"
+  },
+  "actor": {
+    "principal": "ANONYMOUS",
+    "ip": "205.185.120.100",
+    "location": "Unknown (likely external)"
+  },
+  "api_activity": {
+    "api": "GetObject",
+    "count": 12847,
+    "total_bytes_transferred": 5368709120,
+    "time_window_seconds": 600,
+    "objects_accessed": [
+      "private/customer_pii.csv",
+      "private/credit_cards_backup.xlsx",
+      "private/api_keys.json"
+    ]
+  },
+  "bucket_configuration": {
+    "block_public_access": {
+      "BlockPublicAcls": false,
+      "IgnorePublicAcls": false,
+      "BlockPublicPolicy": false,
+      "RestrictPublicBuckets": false
+    },
+    "versioning": "Disabled",
+    "logging": "Not enabled",
+    "public_access_method": "Bucket policy allows public read"
+  },
+  "additional_context": {
+    "data_sensitivity": "HIGH - Contains PII and API credentials",
+    "data_discovered_date": "2025-12-06T15:52:00Z",
+    "alert_correlation": "Correlated with IAM credential exposure detected 1 hour ago",
+    "estimated_impact": "Complete exfiltration of sensitive customer data"
+  }
+}

@@ -1,0 +1,134 @@
+# Guardrails and approval policy for incident response actions
+# Defines which actions can be auto-approved, which require human review, and approval thresholds
+
+approval_rules:
+  # IAM Actions
+  - action: disable_access_key
+    tool: iam
+    category: credential_revocation
+    risk_level: low
+    auto_approve: true
+    min_confidence_for_auto_approve: 0.80
+    reason: "Disabling access keys is reversible and essential for stopping credential-based attacks"
+    requires_mfa: false
+    audit: true
+
+  - action: detach_policy
+    tool: iam
+    category: permission_reduction
+    risk_level: low
+    auto_approve: true
+    min_confidence_for_auto_approve: 0.85
+    reason: "Reducing overly permissive policies is safe and prevents escalation"
+    requires_mfa: false
+    audit: true
+
+  - action: list_access_keys
+    tool: iam
+    category: investigation
+    risk_level: none
+    auto_approve: true
+    min_confidence_for_auto_approve: 0.0
+    reason: "Read-only action for incident investigation"
+    requires_mfa: false
+    audit: true
+
+  # EC2 Actions
+  - action: quarantine_instance
+    tool: ec2
+    category: isolation
+    risk_level: medium
+    auto_approve: true
+    min_confidence_for_auto_approve: 0.85
+    reason: "Instance isolation is reversible and prevents lateral movement"
+    requires_mfa: false
+    audit: true
+
+  - action: snapshot_instance
+    tool: ec2
+    category: forensics
+    risk_level: low
+    auto_approve: true
+    min_confidence_for_auto_approve: 0.75
+    reason: "Snapshots are non-destructive and preserve evidence"
+    requires_mfa: false
+    audit: true
+
+  - action: stop_instance
+    tool: ec2
+    category: termination
+    risk_level: high
+    auto_approve: false
+    min_confidence_for_auto_approve: 0.95
+    reason: "Service disruption possible; requires human verification"
+    requires_mfa: true
+    audit: true
+
+  # S3 Actions
+  - action: block_public_access
+    tool: s3
+    category: access_control
+    risk_level: low
+    auto_approve: true
+    min_confidence_for_auto_approve: 0.80
+    reason: "Block Public Access is a standard security control; minimal disruption"
+    requires_mfa: false
+    audit: true
+
+  - action: enable_versioning
+    tool: s3
+    category: protection
+    risk_level: none
+    auto_approve: true
+    min_confidence_for_auto_approve: 0.0
+    reason: "Versioning is protective and non-disruptive"
+    requires_mfa: false
+    audit: true
+
+  - action: revoke_public_bucket_policy
+    tool: s3
+    category: access_control
+    risk_level: medium
+    auto_approve: false
+    min_confidence_for_auto_approve: 0.90
+    reason: "Bucket policy changes can disrupt applications; requires verification"
+    requires_mfa: true
+    audit: true
+
+# Escalation rules: when to notify escalation path
+escalation:
+  - when: "severity == 'CRITICAL' and confidence >= 0.90"
+    notify: ["security-team@corp.com", "ciso@corp.com"]
+    priority: "P1"
+    description: "Critical, high-confidence incidents require immediate executive notification"
+
+  - when: "action in ['stop_instance', 'revoke_public_bucket_policy'] and auto_approve == false"
+    notify: ["security-team@corp.com"]
+    priority: "P2"
+    description: "High-risk actions require team approval"
+
+  - when: "confidence < 0.50 and severity in ['HIGH', 'CRITICAL']"
+    notify: ["security-team@corp.com"]
+    priority: "P3"
+    description: "Low-confidence alerts for suspicious activity warrant review"
+
+# Two-man rule (future): require 2 approvals for certain actions
+two_man_rule:
+  enabled: false
+  applies_to:
+    - stop_instance
+    - revoke_public_bucket_policy
+    - terminate_instance
+  min_approvals: 2
+
+# Rate limiting: prevent action storms
+rate_limits:
+  # Max actions per incident (prevent runaway automation)
+  max_actions_per_incident: 5
+  max_actions_per_hour: 20
+
+  # Cooldown between similar actions (prevent duplicate remediations)
+  action_cooldown_seconds: 60
+
+# Approval timeout: auto-deny if not approved within this time
+approval_timeout_seconds: 3600  # 1 hour

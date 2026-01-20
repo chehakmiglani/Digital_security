@@ -1,0 +1,48 @@
+[
+  {
+    "name": "incident-agent",
+    "image": "incident-agent:latest",
+    "essential": true,
+    "portMappings": [
+      {
+        "containerPort": 8000,
+        "hostPort": 8000,
+        "protocol": "tcp"
+      }
+    ],
+    "environment": [
+      {
+        "name": "DATABASE_URL",
+        "value": "postgresql://incident_admin:password@incident-agent-cluster.xxxxx.us-east-1.rds.amazonaws.com:5432/incident_db"
+      },
+      {
+        "name": "AWS_REGION",
+        "value": "us-east-1"
+      },
+      {
+        "name": "ENVIRONMENT",
+        "value": "prod"
+      },
+      {
+        "name": "LOG_LEVEL",
+        "value": "INFO"
+      }
+    ],
+    "secrets": [
+      {
+        "name": "DATABASE_PASSWORD",
+        "valueFrom": "arn:aws:secretsmanager:us-east-1:ACCOUNT_ID:secret:incident-agent-db-password-XXXXX:password::"
+      }
+    ],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/incident-agent",
+        "awslogs-region": "us-east-1",
+        "awslogs-stream-prefix": "ecs"
+      }
+    },
+    "mountPoints": [],
+    "volumesFrom": []
+  }
+]

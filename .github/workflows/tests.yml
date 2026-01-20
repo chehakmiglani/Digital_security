@@ -1,0 +1,132 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+    
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: incident_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: 'pip'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pytest pytest-cov pytest-mock pytest-asyncio
+      
+      - name: Run unit tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/incident_test
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          pytest tests/test_guardrails*.py -v --cov=core.guardrails_engine --cov-report=term-missing
+      
+      - name: Run agent tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/incident_test
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          pytest tests/test_agent*.py -v --cov=agent --cov-report=term-missing
+      
+      - name: Run integration tests
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/incident_test
+          AWS_DEFAULT_REGION: us-east-1
+        run: |
+          pytest tests/test_*_integration.py -v --cov=apps --cov-report=term-missing
+      
+      - name: Generate coverage report
+        run: |
+          pytest tests/ --cov=agent --cov=core --cov=apps --cov-report=xml --cov-report=html
+      
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./coverage.xml
+          flags: unittests-${{ matrix.python-version }}
+
+  lint:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: Install linting tools
+        run: |
+          pip install flake8 black isort mypy
+      
+      - name: Run flake8
+        run: |
+          flake8 agent/ core/ apps/ --count --select=E9,F63,F7,F82 --show-source --statistics
+      
+      - name: Check formatting with black
+        run: |
+          black --check agent/ core/ apps/
+      
+      - name: Check import sorting with isort
+        run: |
+          isort --check-only agent/ core/ apps/
+      
+      - name: Type checking with mypy
+        run: |
+          mypy agent/ core/ apps/ --ignore-missing-imports || true
+
+  security:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: Install security tools
+        run: |
+          pip install bandit safety
+      
+      - name: Run bandit
+        run: |
+          bandit -r agent/ core/ apps/ -f json -o bandit-report.json || true
+      
+      - name: Check dependencies
+        run: |
+          pip install -r requirements.txt
+          safety check --json > safety-report.json || true

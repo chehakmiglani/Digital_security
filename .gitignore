@@ -1,20 +1,114 @@
+# Python
 __pycache__/
-.pytest_cache/
-.venv/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+ENV/
 env/
-.env
-*.pyc
-*.pyo
-*.pyd
-*.sqlite3
-*.db
-.DS_Store
-/.mypy_cache
+.venv
+env.bak/
+venv.bak/
+
+# IDE
 .vscode/
 .idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.code-workspace
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+coverage.xml
+.hypothesis/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/.terraform.lock.hcl
+terraform/crash.log
+terraform/override.tf
+terraform/override.tf.json
+terraform/*_override.tf
+terraform/*_override.tf.json
+terraform/plan.tfplan
+terraform/terraform.tfvars
+terraform/terraform.tfvars.json
 
 # Docker
+docker/build/
+.dockerignore
+
+# AWS
+.aws/
+credentials
+config
+
+# Logs
+logs/
 *.log
 
-# Editor
-*.swp
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Artifacts
+artifacts/
+dist/
+build/
+
+# Node (for any frontend components)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE specific
+.vscode/settings.json
+.vscode/launch.json
+.vscode/extensions.json
+*.iml
+
+# Project specific
+temp/
+tmp/
+data/sample_alerts/*.processed
+alembic/versions/__pycache__/
